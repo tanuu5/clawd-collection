@@ -54,10 +54,11 @@ export function buildVacuum(M) {
       // 喜ぶとその場でくるっと回る。光の輪は虹（ディスコ）
       this.spin = Math.max(0, this.spin - dt * 0.8);
       const k = 1 - this.spin;
-      body.rotation.y = this.spin > 0 ? Math.sin(k * Math.PI * 0.5) * Math.PI * 2 : Math.sin(this.t * 0.9) * 0.08;
+      if (this.state === 'work') { this.workRot = (this.workRot || 0) + dt * 9; body.rotation.y = this.workRot; }
+      else body.rotation.y = this.spin > 0 ? Math.sin(k * Math.PI * 0.5) * Math.PI * 2 : Math.sin(this.t * 0.9) * 0.08;
       body.position.y = this.walkSpeed > 0.02 ? Math.abs(Math.sin(this.t * 30)) * 0.002 : 0;
       const hue = (this.t * 0.6) % 1;
-      if (this.state === 'joy') ring.emissive.setHSL(hue, 0.9, 0.6);
+      if (this.state === 'joy' || this.state === 'work') ring.emissive.setHSL(hue, 0.9, 0.6);
       else ring.emissive.setRGB(0.31, 0.85, 1.0);
       ring.emissiveIntensity = 2.2 + Math.sin(this.t * 3) * 0.6;
       flag.rotation.y = Math.sin(this.t * 6) * 0.25;
@@ -119,7 +120,9 @@ export function buildDrone(M) {
       body.rotation.x = smooth(body.rotation.x, moving ? 0.22 : Math.sin(this.t * 1.3) * 0.03, 4, dt);
       body.rotation.z = Math.sin(this.t * 1.7) * 0.04;
       body.rotation.y = this.spin > 0 ? (1 - this.spin) * Math.PI * 2 : 0;
-      if (this.state === 'joy') eye.emissive.setRGB(0.35, 1.0, 0.55); else eye.emissive.setRGB(0.25, 0.85, 1.0);
+      // 撮る（作業）ときは、白くぱちっと光る
+      if (this.state === 'work') { const f = Math.sin(this.t * 9) > 0.86; eye.emissive.setRGB(f ? 3 : 1, f ? 3 : 0.75, f ? 3 : 0.15); }
+      else if (this.state === 'joy') eye.emissive.setRGB(0.35, 1.0, 0.55); else eye.emissive.setRGB(0.25, 0.85, 1.0);
     },
   };
   return { P, rig, height: 1.0, width: 0.5, headY: 1.05, loco: 'fly' };
@@ -266,6 +269,7 @@ export function buildCourier(M) {
       this.t += dt;
       if (this.timer > 0 && (this.timer -= dt) <= 0) this.state = 'idle';
       const joy = this.state === 'joy';
+      const work = this.state === 'work';
       this.walkAmt = smooth(this.walkAmt, this.walkSpeed > 0.02 ? 1 : 0, 8, dt);
       this.walkPhase += dt * Math.min(this.walkSpeed, 1.5) / 0.22 * Math.PI;
       const sw = Math.sin(this.walkPhase) * 0.45 * this.walkAmt;
@@ -282,7 +286,12 @@ export function buildCourier(M) {
       this.wave = smooth(this.wave, joy ? 1 : 0, 6, dt);
       arms.forEach((A, i) => {
         const swing = (i === 0 ? -sw : sw) * 0.7;
-        if (A.s > 0 && this.wave > 0.01) {
+        if (work) {
+          // 両手を前へのばして、交互につかむ
+          const ph = Math.sin(this.t * 8 + i * Math.PI);
+          A.sh.rotation.set(-1.5 - ph * 0.25, 0, -A.s * 0.15);
+          A.el.rotation.set(-0.3 + ph * 0.2, 0, 0);
+        } else if (A.s > 0 && this.wave > 0.01) {
           A.sh.rotation.set(-0.3 * this.wave + swing * (1 - this.wave), 0, (2.3 + Math.sin(this.t * 9) * 0.35) * this.wave + 0.12);
           A.el.rotation.set(-0.4 * this.wave, 0, 0);
         } else {

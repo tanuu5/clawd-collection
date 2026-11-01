@@ -49,18 +49,6 @@ export class GachaUI {
       <button data-act="dex"><span data-i18n="gc.dex">${t('gc.dex')}</span> <small data-bind="dexCount"></small></button>
     </div>
   </section>
-  <header class="gc-top">
-    <div class="gc-brand"><b>CLAWD</b><i>Collection</i></div>
-    <div class="gc-wallet"><span class="gc-tok">${TOKEN}<b data-bind="tokens">0</b></span>
-      <button class="gc-plus" data-act="refill" data-i18n-aria="gc.refill" aria-label="${t('gc.refill')}">＋</button></div>
-    <button class="gc-icon" data-act="settings" data-i18n-aria="title.settings" aria-label="${t('title.settings')}">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.3 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
-    </button>
-  </header>
-  <nav class="gc-nav">
-    ${['home', 'team', 'summon', 'dex', 'shop'].map((k) => `<button data-act="nav" data-tab="${k}" class="${k === 'summon' ? 'on' : ''}" data-nav-skip><span class="ico ico-${k}"></span><span data-i18n="nav.${k}">${t('nav.' + k)}</span></button>`).join('')}
-  </nav>
-  <p class="gc-legal" data-i18n="gc.legal">${t('gc.legal')}</p>
 </div>
 <div id="skip" class="hidden"><button data-act="skip"><span data-i18n="gc.skip">${t('gc.skip')}</span> ▸▸</button></div>
 <div id="namecard" class="hidden">
@@ -141,7 +129,6 @@ export class GachaUI {
   refresh() {
     const d = this.gacha.data;
     const b = BANNER_BY_ID[this.banner];
-    this.bind.tokens.textContent = fmt(d.tokens);
     const ctx = d.pity * CONTEXT_STEP;
     this.bind.ctx.textContent = `${kfmt(ctx)} / ${kfmt(CONTEXT_MAX)}`;
     this.bind.ctxFill.style.width = `${(ctx / CONTEXT_MAX) * 100}%`;

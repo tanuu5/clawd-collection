@@ -395,6 +395,43 @@ export const SFX = {
       perc(g.gain, t + i * 0.18, 0.12, 0.004, 0.13);
     }
   },
+  // ---------------------------------------------------------------- 放置のバグ取り
+  /** 画面からバグが飛び出す（小さな電子音） */
+  spawn(ctx, out, t) {
+    const o = osc(ctx, 'square', 1760, t, t + 0.08);
+    o.frequency.exponentialRampToValueAtTime(2640, t + 0.05);
+    const g = route(ctx, o.connect(filter(ctx, 'lowpass', 5000)), out, { rev: 0.1, pan: -0.2 });
+    perc(g.gain, t, 0.025, 0.002, 0.05);
+  },
+  /** バグを直した「ぽん」（p.pitch で少しずつ変える） */
+  pop(ctx, out, t, p = {}) {
+    const k = fin(p.pitch, 1);
+    const o = osc(ctx, 'sine', 620 * k, t, t + 0.16);
+    o.frequency.exponentialRampToValueAtTime(1240 * k, t + 0.05);
+    const g = route(ctx, o, out, { rev: 0.15 });
+    perc(g.gain, t, 0.09, 0.003, 0.12);
+    INSTRUMENTS.pluck(ctx, out, t + 0.03, { f: 1568 * k, vel: 0.22, rev: 0.2 });
+  },
+  /** タップで手伝う「ぺしっ」 */
+  tapBug(ctx, out, t) {
+    const n = noise(ctx, t, t + 0.06);
+    const g = route(ctx, n.connect(filter(ctx, 'bandpass', 2400, 1.5)), out, {});
+    perc(g.gain, t, 0.18, 0.001, 0.05);
+    const o = osc(ctx, 'triangle', 880, t, t + 0.08);
+    const g2 = route(ctx, o, out, {});
+    perc(g2.gain, t, 0.06, 0.001, 0.06);
+  },
+  /** タスク完了（C-A-D-E の短いファンファーレ） */
+  taskDone(ctx, out, t) {
+    [523, 440, 587, 659].forEach((f, i) => INSTRUMENTS.pluck(ctx, out, t + i * 0.09, { f: f * 2, vel: 0.6, rev: 0.3 }));
+    for (const f of [262, 330, 392, 523]) INSTRUMENTS.pad(ctx, out, t + 0.36, { f, vel: 0.45, dur: 0.9, rev: 0.4 });
+    INSTRUMENTS.bell(ctx, out, t + 0.36, { f: 2093, vel: 0.5, dur: 1.4, rev: 0.5 });
+  },
+  /** レベルアップ（上がる音） */
+  lvup(ctx, out, t) {
+    [392, 494, 587, 784, 988, 1175].forEach((f, i) => INSTRUMENTS.pluck(ctx, out, t + i * 0.045, { f, vel: 0.5, rev: 0.25 }));
+    INSTRUMENTS.bell(ctx, out, t + 0.27, { f: 1568, vel: 0.5, dur: 1.0, rev: 0.4 });
+  },
   /** Clawd をさわった「ぽよん」 */
   boop(ctx, out, t) {
     const o = osc(ctx, 'sine', 520, t, t + 0.3);

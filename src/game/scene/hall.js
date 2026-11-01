@@ -67,7 +67,7 @@ export class Hall {
       c.strokeStyle = 'rgba(30,30,34,0.35)'; c.lineWidth = 2;
       c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.moveTo(w / 2, 0); c.lineTo(w / 2, h); c.stroke();
     }, { repeat: [4, 3] });
-    const floorMat = new THREE.MeshStandardMaterial({ map: concrete, color: 0x9a9ba0, roughness: 0.36, metalness: 0.05, envMapIntensity: 0.55 });
+    const floorMat = new THREE.MeshStandardMaterial({ map: concrete, color: 0x9a9ba0, roughness: 0.46, metalness: 0.05, envMapIntensity: 0.5 });
     const plaster = new THREE.MeshStandardMaterial({ color: 0xe4ded4, roughness: 0.93, envMapIntensity: 0.4 });
     const stone = tex(512, 1024, (c, w, h) => {
       c.fillStyle = '#2c2e34'; c.fillRect(0, 0, w, h);

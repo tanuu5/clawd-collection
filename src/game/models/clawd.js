@@ -75,7 +75,12 @@ const POSES = {
   surprise: { armL: [0.5, 0.05], armR: [0.5, 0.05], lean: -0.1, eye: 1.25 },
   bow: { armL: [-0.3, 0.2], armR: [-0.3, 0.2], lean: 0.32, eye: 0.3 },
   sweat: { armL: [-0.05, 0.6], armR: [-0.05, 0.6], lean: 0.12, eye: 0.85 },
+  // バグ取り：腕を前に上げて、左右交互にぱたぱた
+  work: { armL: [0.45, 0.95], armR: [0.45, 0.95], lean: 0.1, eye: 1 },
+  // 机でタイピング（座っているとき。Flow Desk の type と同じ）
+  type: { armL: [-0.13, 1.2], armR: [-0.13, 1.2], lean: 0.07, eye: 1 },
 };
+const SEATED_POSES = { idle: 'type', joy: 'joy', wave: 'wave', surprise: 'surprise', work: 'type' };
 
 /**
  * Clawd の動き。毎フレーム update(dt)。
@@ -103,6 +108,11 @@ export class ClawdRig {
     this.jump = 0;
     this.groove = 0;     // 音楽に合わせて揺れる量（0〜1）
     this.beat = 0;
+    this.seated = false; // 机の椅子に座る（root を座面の高さに置く）。脚は前へ、ふだんはタイピング
+    this.seatK = 0;
+    this.taps = [0, 0];
+    this.nextTap = 0;
+    this.burst = 0;
     this._v = new THREE.Vector3();
     this._m = new THREE.Matrix4();
   }
@@ -119,7 +129,9 @@ export class ClawdRig {
     const P = this.P;
     this.t += dt;
     if (this.timer > 0 && (this.timer -= dt) <= 0) this.state = 'idle';
-    const target = this.state === 'idle' ? this.base : { ...this.base, ...POSES[this.state] };
+    const st = this.seated ? SEATED_POSES[this.state] || this.state : this.state;
+    const target = st === 'idle' ? this.base : { ...this.base, ...POSES[st] };
+    this.seatK = smooth(this.seatK, this.seated ? 1 : 0, 12, dt);
     const rate = this.state === 'joy' || this.state === 'surprise' ? 10 : 7;
     const c = this.cur;
     for (const k of ['armL', 'armR']) { c[k][0] = smooth(c[k][0], target[k][0], rate, dt); c[k][1] = smooth(c[k][1], target[k][1], rate, dt); }
@@ -130,7 +142,13 @@ export class ClawdRig {
     this.walkAmt = smooth(this.walkAmt, this.walkSpeed > 0.02 ? 1 : 0, 10, dt);
     this.walkPhase += dt * Math.min(this.walkSpeed, 1.6) / 0.16 * Math.PI;
     const sw = Math.sin(this.walkPhase) * 0.5 * this.walkAmt;
-    P.legs.forEach((leg, i) => { leg.rotation.x = (i % 2 === 0 ? sw : -sw); });
+    // 座ると脚を前へ投げ出す（Flow Desk の座り方：脚の付け根を胴の前の下へ寄せる）
+    const sk = this.seatK;
+    P.legs.forEach((leg, i) => {
+      leg.rotation.x = (i % 2 === 0 ? sw : -sw) * (1 - sk) - Math.PI / 2 * 0.72 * sk;
+      leg.position.y = C.LEG_D / 2 * sk;
+      leg.position.z = (C.BODY_D / 2 - C.LEG_D / 2 - 0.01) * sk;
+    });
     const bob = Math.abs(Math.cos(this.walkPhase)) * 0.012 * this.walkAmt;
 
     // ジャンプ（喜ぶ・驚く）
@@ -139,7 +157,7 @@ export class ClawdRig {
     // 息と揺れ
     const breathe = Math.sin(this.t * 2.1) * 0.006;
     const sway = Math.sin(this.beat * Math.PI) * 0.03 * this.groove + Math.sin(this.walkPhase) * 0.04 * this.walkAmt;
-    P.hips.position.y = C.LEG_H + bob + jumpY;
+    P.hips.position.y = C.LEG_H * (1 - sk) + bob + jumpY * (1 - sk);
     P.hips.rotation.set(c.lean + (this.state === 'joy' ? Math.sin(this.t * 12) * 0.03 : 0), 0, sway, 'YXZ');
     P.body.scale.set(1 - breathe * 0.4, 1 + breathe, 1);
 
@@ -147,10 +165,25 @@ export class ClawdRig {
     if (this.state === 'joy') { rL += Math.sin(this.t * 13) * 0.1; rR += Math.sin(this.t * 13 + 1) * 0.1; }
     if (this.state === 'wave') rR += Math.sin(this.t * 10) * 0.3;
     if (this.state === 'sweat') { rL += Math.sin(this.t * 16) * 0.12; rR -= Math.sin(this.t * 16) * 0.12; }
+    if (st === 'work') { rL += Math.sin(this.t * 17) * 0.38; rR -= Math.sin(this.t * 17) * 0.38; }
+    // タイピング：ひと続き（4〜12 打）→ 小休止。左右の手を交互に下ろす
+    if (st === 'type') {
+      this.nextTap -= dt;
+      if (this.nextTap <= 0) {
+        if (this.burst <= 0) { this.burst = 4 + Math.floor(Math.random() * 9); this.nextTap = 0.25 + Math.random() * 0.7; }
+        else { this.taps[Math.random() < 0.5 ? 0 : 1] = 1; this.burst--; this.nextTap = 0.07 + Math.random() * 0.06; }
+      }
+    }
+    this.taps[0] = Math.max(0, this.taps[0] - dt * 9);
+    this.taps[1] = Math.max(0, this.taps[1] - dt * 9);
+    rL -= Math.sin(Math.min(1, this.taps[0]) * Math.PI) * 0.11;
+    rR -= Math.sin(Math.min(1, this.taps[1]) * Math.PI) * 0.11;
     // 歩くときは腕を前後に
     const armSwing = Math.sin(this.walkPhase) * 0.25 * this.walkAmt;
     setArm(P.armL, -1, rL, c.armL[1] + armSwing);
     setArm(P.armR, 1, rR, c.armR[1] - armSwing);
+    // 机に手が届くよう、座っているときは肩の軸を前へ
+    P.armL.position.z = P.armR.position.z = 0.13 * sk;
 
     // まばたきと目線
     this.blinkT -= dt;

@@ -9,7 +9,44 @@ const CHORDS = {
 const comp = (c) => `${c} . . ${c} . . ${c} . . . ${c} . ${c} . . .`;
 const comp2 = (a, b) => `${a} . . ${a} . . ${a} . ${b} . . ${b} . ${b} . .`;
 
+// work：ホームの作業用の lo-fi（Flow Desk の作業部屋のつもり）。頭の 4 音は C-A-D-E
+const half = (c) => `${c} - - - - - - . ${c} - - - - - - .`;
+const half2 = (a, b) => `${a} - - - - - - . ${b} - - - - - - .`;
+
 export const SONGS = {
+  work: {
+    id: 'work', bpm: 84, gain: 0.68,
+    tracks: {
+      keys: { inst: 'keys', vol: 0.72, bars: [
+        half('F4+A4+C5+E5'), half('E4+G4+B4+D5'), half('D4+F4+A4+C5'), half('C4+E4+G4+B4'),
+        half('F4+A4+C5+E5'), half('E4+G4+B4+D5'), half2('D4+F4+A4+C5', 'D4+F4+G4+B4'), half('C4+E4+G4+B4'),
+      ] },
+      bass: { inst: 'bass', vol: 0.45, bars: [
+        'F2 - - - . . . F2 . . C3 - . . . .',
+        'E2 - - - . . . E2 . . B2 - . . . .',
+        'D2 - - - . . . D2 . . A2 - . . . .',
+        'C2 - - - . . . C2 . . G2 - . . . .',
+        'F2 - - - . . . F2 . . C3 - . . . .',
+        'E2 - - - . . . E2 . . B2 - . . . .',
+        'D2 - - - . . . D2 G2 - - - . . . .',
+        'C2 - - - . . . C2 . . G1 - . . . .',
+      ] },
+      melody: { inst: 'vibes', vol: 0.55, pan: -0.15, bars: [
+        'C5 - - - . . A4 - D5 - E5 - - - - -',
+        '. . . . . . . . . . . . . . . .',
+        'A4 - - - C5 - - - D5 - - - . . . .',
+        '. . . . . . . . G4 - - - . . . .',
+        'E5 - - - D5 - C5 - A4 - - - . . . .',
+        '. . . . . . . . . . . . . . . .',
+        'D5 - - - B4 - - - G4 - - - . . . .',
+        'C5 - - - - - - - . . . . . . . .',
+      ] },
+      drums: { inst: 'drums', vol: 0.6, bars: [
+        { kick: 'x......x..x.....', snare: '....x.......x...', hat: 'o.x.o.x.o.x.o.x.' },
+        { kick: 'x......x..x...o.', snare: '....x.......x..o', hat: 'o.x.o.x.o.x.oxx.' },
+      ] },
+    },
+  },
   lounge: {
     id: 'lounge', bpm: 128, gain: 0.72,
     tracks: {

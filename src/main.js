@@ -121,10 +121,13 @@ try {
     // __dev.goto('play', { stage: 3 }) のように、作品ごとの指定（opts）も渡ってくる。途中の場面から確かめ・撮影するときに使う
     goto: (name, opts = {}) => {
       if (name === 'title') { game.reset(); game.setState('title'); }
-      else if (name === 'gacha') { game.reset(); game.setState('gacha'); game.homeCamera(0); }
+      else if (name === 'home' || name === 'team' || name === 'gacha') {
+        game.reset(); game.setState(name); game.goWhere(name === 'gacha' ? 'gacha' : 'home', true); game.viewFor(name, 0);
+      }
       else if (name === 'summon') game.devSummon(opts);   // { n: 1|10, ids: [...], secret: true, promote: '4>5' }
       else if (name === 'skip') game.director.skip();
-      else if (['dex', 'history', 'rates'].includes(name)) { if (game.state !== 'gacha') { game.reset(); game.setState('gacha'); game.homeCamera(0); } game.setState(name); }
+      else if (name === 'away') game.devAway(opts.sec || 3600);   // 留守にしていたことにする
+      else if (['dex', 'history', 'rates'].includes(name)) { if (!['home', 'team', 'gacha'].includes(game.state)) { game.reset(); game.setState('home'); game.goWhere('home', true); game.viewFor('home', 0); } game.setState(name); }
       else if (name === 'detail') { game.detailId = opts.id || 'general'; game.setState('detail'); }
       return game.state;
     },

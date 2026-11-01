@@ -6,6 +6,7 @@
 //   ひみつ（tile_042.dat）：10 回のとき 4.2%、1 回のとき 0.42% で、ひとり多く出てくる（ほかの抽選には影響しない）
 import { BY_ID, BANNER_BY_ID, ROSTER } from './roster.js';
 import { createStore } from '../core/save.js';
+import { STARTERS, TEAM_SIZE, LV_MAX, lvCost } from './idle.js';
 
 export const COST = { 1: 2500, 10: 25000 };
 export const CONTEXT_STEP = 2500;
@@ -27,6 +28,15 @@ export function createGachaStore() {
     history: [],        // [{ t, b, id, r }]（新しい順）
     banner: 'general',
     refills: 0,
+    // 放置（バグ取り）
+    team: [],           // 編成（5 人まで）
+    levels: {},         // id → レベル（ないものは 1）
+    task: 1,            // いまのタスクの番号
+    fixed: 0,           // いまのタスクで直した数（42 で次へ）
+    bugsTotal: 0,
+    earned: 0,          // バグ取りで得たトークンの合計
+    lastSeen: 0,        // 最後に遊んでいた時刻（ms）。留守のあいだの計算に使う
+    starter: false,     // はじめの 2 人を渡したか
   }, 1);
 }
 
@@ -70,6 +80,43 @@ export class Gacha {
     if (!BANNER_BY_ID[d.banner]) d.banner = 'general';
     if (!Number.isFinite(d.tokens) || d.tokens < 0) d.tokens = START_TOKENS;
     if (!Number.isFinite(d.pity) || d.pity < 0 || d.pity >= PITY) d.pity = 0;
+    // はじめの 2 人（haiku）。図鑑にも入る
+    if (!d.starter) {
+      for (const id of STARTERS) if (!(d.owned[id] > 0)) { d.owned[id] = 1; d.seen[id] = false; }
+      if (!d.team.length) d.team = [...STARTERS];
+      d.starter = true;
+    }
+    d.team = [...new Set(d.team)].filter((id) => d.owned[id] > 0).slice(0, TEAM_SIZE);
+    for (const id of Object.keys(d.levels)) if (!BY_ID[id] || !(d.levels[id] >= 1)) delete d.levels[id];
+    if (!(d.task >= 1)) d.task = 1;
+    if (!(d.fixed >= 0)) d.fixed = 0;
+    this.save();
+  }
+
+  level(id) { return this.data.levels[id] || 1; }
+  levelCost(id) { return this.level(id) >= LV_MAX ? 0 : lvCost(this.level(id)); }
+
+  /** レベルを 1 上げる。上げられたら true */
+  levelUp(id) {
+    const d = this.data;
+    const lv = this.level(id);
+    if (!(d.owned[id] > 0) || lv >= LV_MAX) return false;
+    const c = lvCost(lv);
+    if (d.tokens < c) return false;
+    d.tokens -= c;
+    d.levels[id] = lv + 1;
+    this.save();
+    return true;
+  }
+
+  setTeam(ids) {
+    this.data.team = [...new Set(ids)].filter((id) => this.data.owned[id] > 0).slice(0, TEAM_SIZE);
+    this.save();
+  }
+
+  earn(n) {
+    this.data.tokens += n;
+    this.data.earned = (this.data.earned || 0) + n;
   }
 
   get data() { return this.store.data; }
@@ -147,7 +194,11 @@ export class Gacha {
 
   resetAll() {
     this.store.reset();
-    this.store.data.tokens = START_TOKENS;
+    const d = this.store.data;
+    d.tokens = START_TOKENS;
+    for (const id of STARTERS) { d.owned[id] = 1; d.seen[id] = false; }
+    d.team = [...STARTERS];
+    d.starter = true;
     this.save();
   }
 }

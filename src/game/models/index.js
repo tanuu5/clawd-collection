@@ -72,7 +72,7 @@ export class Character {
 // 絵文字を描いてからシアン 1 色に塗りかえ、ホログラムらしくする（絵文字のない環境でも形の輪郭で出る）
 const ICONS = {
   note: '♪', soda: '🍨', tiles: '42', pumpkin: '🎃', six: '6?', bug: '🐞', check: '✔', palette: '🎨', bump: '💥',
-  camera: '📷', smile: '∩∩', light: '🔦', melon: '🍈', ten: '10', boo: '👻', dots: '…', question: '?',
+  camera: '📷', smile: '∩∩', light: '🔦', melon: '🥤', ten: '10', boo: '👻', dots: '…', question: '?',
 };
 const iconCache = new Map();
 
@@ -103,9 +103,24 @@ function bubbleTexture(key) {
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#fff';
     g.fillText(glyph, 80, 86);
-    g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = 'rgba(150,240,255,0.92)';
-    g.fillRect(0, 0, 160, 160);
+    if (isText) {
+      // 文字はそのままシアンに
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(150,240,255,0.92)';
+      g.fillRect(0, 0, 160, 160);
+    } else {
+      // 絵文字は、明るさの濃淡を残して色だけシアンに（丸い絵が白い塊にならないように）。最後に元の形で切り抜く
+      g.globalCompositeOperation = 'color';
+      g.fillStyle = 'rgb(90,220,255)';
+      g.fillRect(0, 0, 160, 160);
+      g.globalCompositeOperation = 'destination-in';
+      g.fillText(glyph, 80, 86);
+      g.globalCompositeOperation = 'source-over';
+      g.globalAlpha = 0.25;
+      g.fillStyle = 'rgba(160,240,255,1)';
+      g.globalCompositeOperation = 'source-atop';
+      g.fillRect(0, 0, 160, 160);
+    }
     c.drawImage(ic, w / 2 - 80, y0 + bh / 2 - 82);
   });
   iconCache.set(key, tex);
@@ -114,7 +129,7 @@ function bubbleTexture(key) {
 
 class Bubble {
   constructor(key) {
-    this.mat = new THREE.SpriteMaterial({ map: bubbleTexture(key), transparent: true, depthWrite: false, opacity: 0, color: new THREE.Color(1.7, 1.7, 1.7) });
+    this.mat = new THREE.SpriteMaterial({ map: bubbleTexture(key), transparent: true, depthWrite: false, opacity: 0, color: new THREE.Color(1.3, 1.3, 1.3) });
     this.sprite = new THREE.Sprite(this.mat);
     this.sprite.renderOrder = 6;
     this.sprite.center.set(0.5, 0.05);

@@ -67,6 +67,16 @@ export class Director {
     this.cond = null;
   }
 
+  /** 短い暗転をはさんで fn を呼ぶ（ホームと召喚の行き来） */
+  transition(fn) {
+    this.fadeCol.setRGB(0, 0, 0);
+    this.tween(0.18, (k) => { this.fadeK = Math.max(this.fadeK, k); }, 'linear');
+    setTimeoutGame(this, 0.18, () => {
+      fn();
+      this.tween(0.3, (k) => { this.fadeK = 1 - k; }, 'linear');
+    });
+  }
+
   /** すぐに止めて片づける（タイトルへ戻るとき・確かめる用の goto） */
   stop() {
     this.gen = null;
@@ -241,8 +251,8 @@ export class Director {
     const first = p.promote ? p.promote.from : p.maxRarity;
     hall.setFloor('62', 0);
     hall.setButton(false);
-    rig.set(V(0, 1.2, 5.0), V(0, 1.3, 0), 38);
-    rig.to(V(0, 1.12, 4.3), V(0, 1.25, 0), 38, 2.4, 'out');
+    rig.set(V(0, 1.2, 4.7), V(0, 1.3, 0), 40);
+    rig.to(V(0, 1.12, 4.2), V(0, 1.25, 0), 39, 2.4, 'out');
     main.rig.lookAt(V(0, 1.0, 0));
     this.setCar(first, 0.6);
     this.tween(0.35, (k) => { hall.seam = k; });
@@ -303,7 +313,7 @@ export class Director {
       // ホログラムは、かごの明かりを落としてから組み上がる（まぶしくならないように）
       const k0 = this.hall.carIntensity;
       this.tween(0.8, (k) => { this.hall.carIntensity = k0 + (0.35 - k0) * k; });
-      rig.to(V(0, 1.5, 5.3), V(0, 1.38, 1.1), 42, 2.0, 'inOut');
+      rig.to(V(0, 1.45, 4.8), V(0, 1.36, 1.1), 46, 2.0, 'inOut');
       this.audio.sfx('holo');
       this.tween(1.8, (k) => { ch.rig.reveal = k * 1.3; }, 'linear');
       yield 2.0;
@@ -459,7 +469,7 @@ export class Director {
     }
 
     // しめ：引いて全員
-    rig.to(V(0, 1.65, 7.4), V(0, 0.55, 1.7), 44, 1.4, 'inOut');
+    rig.to(V(0.3, 1.95, 4.75), V(0, 0.45, 1.7), 52, 1.4, 'inOut');
     for (const ch of cast) {
       ch.rig.set('joy', 1.6);
       if (ch.res.rarity >= 4) ch.bubble.show(true, 0.34);
@@ -545,7 +555,7 @@ export class Director {
         ch.rig.set('joy', 1.5);
         if (res.rarity >= 4) ch.bubble.show(true, 0.34);
       });
-      rig.set(V(0, 1.65, 7.4), V(0, 0.55, 1.7), 44);
+      rig.set(V(0.3, 1.95, 4.75), V(0, 0.45, 1.7), 52);
       main.root.position.copy(SPOT.side);
       main.root.rotation.y = faceAngle(SPOT.side, V(0, 0, 1.4));
     }
