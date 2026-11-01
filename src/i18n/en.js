@@ -12,7 +12,7 @@ export const en = {
   'title.howto': 'How to play',
   'title.settings': 'Settings',
   'title.legal': 'An unofficial fan work. Clawd is a character of Anthropic; this work is not affiliated with Anthropic.',
-  'title.what': 'What if Anthropic made a gacha game? — a prototype of just the summon screen',
+  'title.what': 'What if Anthropic made a gacha game? — a prototype of the summons and idle bug-fixing',
 
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
@@ -83,7 +83,7 @@ export const en = {
   'nav.summon': 'Summon',
   'nav.dex': 'Collection',
   'nav.shop': 'Shop',
-  'nav.toast': 'Only Summon and Collection work in this prototype',
+  'nav.shopSoon': 'The shop is coming soon',
 
   'confirm.title': 'Confirm',
   'confirm.body': 'Spend {cost} tokens to call {n} time(s)?',

@@ -12,7 +12,7 @@ export const ja = {
   'title.howto': 'あそびかた',
   'title.settings': '設定',
   'title.legal': '非公式のファンメイド作品です。Clawd は Anthropic のキャラクターで、この作品は Anthropic とは関係ありません。',
-  'title.what': 'もしも Anthropic がソシャゲを出したら ― のガチャ画面だけの試作',
+  'title.what': 'もしも Anthropic がソシャゲを出したら ― ガチャと放置のバグ取りの試作',
 
   'pause.title': '一時停止',
   'pause.resume': 'つづける',
@@ -84,7 +84,7 @@ export const ja = {
   'nav.summon': '召喚',
   'nav.dex': '図鑑',
   'nav.shop': 'ショップ',
-  'nav.toast': 'この試作で動くのは「召喚」と「図鑑」だけです',
+  'nav.shopSoon': 'ショップは現在準備中です',
 
   'confirm.title': '確認',
   'confirm.body': 'トークンを {cost} 使って、{n} 回呼びますか？',

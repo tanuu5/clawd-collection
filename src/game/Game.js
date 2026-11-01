@@ -434,7 +434,7 @@ export class Game {
     else if (tab === 'team') this.setState('team');
     else if (tab === 'summon') this.setState('gacha');
     else if (tab === 'dex') this.setState('dex');
-    else this.ui.toast(t('nav.toast'));
+    else this.ui.toast(t('nav.shopSoon'));
   }
 
   setTeam(ids) {
@@ -609,7 +609,7 @@ export class Game {
   }
 
   update_title(dt) {
-    if (this.input.menu.back && this.screens.back()) this.audio.sfx('ui_back');
+    if (this.backPressed() && this.screens.back()) this.audio.sfx('ui_back');
     const k = this.time * 0.08;
     const land = innerWidth / innerHeight >= 1.15;
     // 机の Clawd と窓の夜景を、ゆっくり回りこみながら

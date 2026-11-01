@@ -10,6 +10,9 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeStatic } from '../../core/merge.js';
 
+// 部屋の奥行き：エレベーターの壁（z = 0）から窓（office.js の WINDOW_Z）まで
+const ROOM_D = 7.0;
+
 export const HALL = {
   CEIL: 3.1,
   DOOR_W: 1.1,       // 開口の幅
@@ -99,9 +102,10 @@ export class Hall {
     };
 
     // ---------------------------------------------------------- 床・壁・天井
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), floorMat);
+    // 床・天井・左右の壁は、窓（z = ROOM_D）で終える。越えると、窓の外にも床が続いて見える
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, ROOM_D + 2), floorMat);
     floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, 4);
+    floor.position.set(0, 0, (ROOM_D - 2) / 2);
     floor.receiveShadow = true;
     G.add(floor);
     const { DOOR_W: DW, DOOR_H: DH, CEIL } = HALL;
@@ -112,9 +116,9 @@ export class Hall {
     // 幅木
     box(16, 0.08, 0.02, darkSteel, 0, 0.04, 0.01);
     // 天井
-    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ color: 0x1b1c21, roughness: 0.9 }));
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, ROOM_D + 2), new THREE.MeshStandardMaterial({ color: 0x1b1c21, roughness: 0.9 }));
     ceil.rotation.x = Math.PI / 2;
-    ceil.position.set(0, CEIL, 4);
+    ceil.position.set(0, CEIL, (ROOM_D - 2) / 2);
     G.add(ceil);
     // 天井の縁の水色の間接照明
     const cove = new THREE.Mesh(new THREE.BoxGeometry(16, 0.03, 0.05), new THREE.MeshStandardMaterial({ color: 0x0a1c22, emissive: 0x7fe0ff, emissiveIntensity: 0.85 }));
@@ -438,10 +442,10 @@ export class Hall {
         g.addColorStop(0, '#8a5d3b'); g.addColorStop(0.5, '#b07a4f'); g.addColorStop(1, '#6e4529');
         c.fillStyle = g; c.fillRect(x + 3, 0, 24, h);
       }
-    }, { repeat: [3, 1] });
-    const rwall = new THREE.Mesh(new THREE.PlaneGeometry(8, CEIL), new THREE.MeshStandardMaterial({ map: louver, roughness: 0.65 }));
+    }, { repeat: [3 * ROOM_D / 8, 1] });
+    const rwall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_D, CEIL), new THREE.MeshStandardMaterial({ map: louver, roughness: 0.65 }));
     rwall.rotation.y = -Math.PI / 2;
-    rwall.position.set(4.6, CEIL / 2, 4);
+    rwall.position.set(4.6, CEIL / 2, ROOM_D / 2);
     rwall.receiveShadow = true;
     G.add(rwall);
     const city = tex(1024, 512, (c, w, h) => {
@@ -456,11 +460,11 @@ export class Hall {
         }
       }
     });
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(8, CEIL), new THREE.MeshBasicMaterial({ map: city, color: new THREE.Color(0.9, 0.9, 1.0) }));
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_D, CEIL), new THREE.MeshBasicMaterial({ map: city, color: new THREE.Color(0.9, 0.9, 1.0) }));
     win.rotation.y = Math.PI / 2;
-    win.position.set(-4.6, CEIL / 2, 4);
+    win.position.set(-4.6, CEIL / 2, ROOM_D / 2);
     G.add(win);
-    for (let i = 0; i < 6; i++) box(0.06, CEIL, 0.06, darkSteel, -4.57, CEIL / 2, 0.8 + i * 1.5);
+    for (let i = 0; i < 5; i++) box(0.06, CEIL, 0.06, darkSteel, -4.57, CEIL / 2, 0.8 + i * 1.5);
 
     // ---------------------------------------------------------- 部屋の明かり
     const hemi = new THREE.HemisphereLight(0x52608a, 0x1d1915, 0.85);
