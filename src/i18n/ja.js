@@ -93,10 +93,10 @@ export const ja = {
   'limit.title': '利用上限に達しました',
   'limit.body': 'トークンが足りません。リセットまで 4:59:59',
   'limit.note': '（試作版なので、いますぐリセットできます）',
-  'limit.go': 'いますぐリセット（+100,000）',
+  'limit.go': 'いますぐリセット',
   'refill.title': 'トークンを補充',
   'refill.body': '試作版なので、無料で受け取れます。',
-  'refill.go': '受け取る（+100,000）',
+  'refill.go': '受け取る',
   'refill.done': 'トークンを 100,000 受け取りました',
 
   'nc.tap': 'タップで続ける',

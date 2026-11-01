@@ -8,6 +8,7 @@
 // 座標：壁の前の面が z = 0、部屋は +Z 側（カメラ側）。床 y = 0、天井 3.1m。扉の真ん中が x = 0。
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { mergeStatic } from '../../core/merge.js';
 
 export const HALL = {
   CEIL: 3.1,
@@ -138,6 +139,7 @@ export class Hall {
     this.doors = [-1, 1].map((s) => {
       const d = box(HALL.PANEL_W, DH, 0.035, steel, s * (HALL.PANEL_W / 2 + 0.002), DH / 2, -0.045, G, 0.004);
       d.userData.side = s;
+      d.userData.dynamic = true;
       return d;
     });
     // すき間の光（扉の後ろの光る板と、前ににじむ光）
@@ -327,6 +329,7 @@ export class Hall {
     }
     // バリスタのアーム（白とコーラルの 2 関節）
     const armBase = box(0.1, 0.05, 0.1, white, 0.62, 0.9 + 0.025, 0.2, stand, 0.02);
+    armBase.userData.dynamic = true;
     const a1 = new THREE.Group(); a1.position.set(0, 0.025, 0); a1.rotation.z = 0.45; armBase.add(a1);
     box(0.06, 0.34, 0.06, white, 0, 0.17, 0, a1, 0.025);
     const j1 = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 10), coral); j1.position.y = 0.34; a1.add(j1);
@@ -487,6 +490,8 @@ export class Hall {
     this.base = { key: key.intensity, hemi: hemi.intensity, cove: coveLight.intensity, city: cityLight.intensity };
     this.dim = 1;
     this.shadowLights = [key, spot];
+    // 動かない部品を材質ごとにまとめる（draw call を減らす。扉・アーム・光の板は動くので dynamic）
+    mergeStatic(G);
   }
 
   /** 画質に合わせて影の解像度を変える */

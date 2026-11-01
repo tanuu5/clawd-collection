@@ -37,6 +37,13 @@ export class Character {
     else throw new Error('知らない種類: ' + def.kind);
     Object.assign(this, built);
     this.root.add(this.P.root);
+    // 小さな部品（目の光・絵の具・ほっぺ…）は影を落とさない（影の描画の回数を減らす）
+    this.root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const sc = Math.max(o.scale.x, o.scale.y, o.scale.z);
+      if (o.geometry.boundingSphere.radius * sc < 0.045) o.castShadow = false;
+    });
     this.bubble = new Bubble(def.bubble);
     this.bubble.sprite.position.y = this.headY + 0.12;
     this.root.add(this.bubble.sprite);

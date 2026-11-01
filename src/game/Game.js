@@ -112,8 +112,7 @@ export class Game {
   }
 
   reset() {
-    this.director.clearCast();
-    this.fx.clear();
+    this.director.stop();
     const m = this.main;
     m.root.position.copy(SPOT.home);
     m.root.rotation.y = HOME_FACE;
@@ -193,8 +192,8 @@ export class Game {
     ch.bubble.show(true);
     this.showYaw = -0.25;
     const h = Math.min(ch.headY * (ch.loco === 'holo' ? 0.42 : 0.5), 1.0);
-    const dist = 1.15 + ch.height * 1.15;
-    this.rig.to(V(0.12, h + 0.18, 1.25 + dist), V(0, h, 1.25), 32, 0.6, 'out');
+    const dist = 1.7 + ch.height * 1.6;
+    this.rig.to(V(0.12, h + 0.25, 1.25 + dist), V(0, h, 1.25), 32, 0.6, 'out');
     this.hall.dim = 0.85;
   }
 
@@ -335,8 +334,7 @@ export class Game {
   navContainer() {
     if (this.state === 'gacha') return this.ui.el;
     if (this.state === 'reveal') return this.ui.nc;
-    if (this.state === 'summon') return this.ui.skipEl;
-    return null;
+    return null; // 演出の中は決定＝先へ、もどる＝SKIP（update_summon）
   }
 
   onPointerDown(e) {
@@ -385,15 +383,18 @@ export class Game {
     if (!this.rig.moving) this.rig.set(V(-0.5 + Math.sin(k) * 0.5, 1.4 + Math.sin(k * 1.3) * 0.08, land ? 5.4 : 6.2), V(0.4, 1.2, 0.3), land ? 44 : 46);
   }
 
+  /** もどる（Backspace・B）か、Esc・Start */
+  backPressed() { const m = this.input.menu; return m.back || m.start || this.input.pressed('pause'); }
+
   update_gacha() {
-    const m = this.input.menu;
-    if ((m.back || m.start) && !this.screens.top) { this.screens.open('settings'); return; }
-    if (m.back && this.screens.top) { this.screens.back(); this.audio.sfx('ui_back'); }
+    const back = this.backPressed();
+    if (back && !this.screens.top) { this.screens.open('settings'); return; }
+    if (back && this.screens.top) { this.screens.back(); this.audio.sfx('ui_back'); }
   }
 
   updateModal(name) {
     if (!this.screens.isOpen(name)) { this.setState(name === 'detail' ? this.detailReturn || 'gacha' : 'gacha'); return; }
-    if (this.input.menu.back) {
+    if (this.backPressed()) {
       if (this.screens.top !== this.screens.modals[name]) { this.screens.back(); return; }
       this.audio.sfx('ui_back');
       this.onAction('close');
@@ -415,18 +416,17 @@ export class Game {
   }
 
   update_summon() {
-    const m = this.input.menu;
-    if (m.back || m.start) { this.director.skip(); return; }
-    if (m.ok || this.input.pressed('confirm')) this.tap();
+    if (this.backPressed()) { this.director.skip(); return; }
+    if (this.input.menu.ok || this.input.pressed('confirm')) this.tap();
   }
 
   update_reveal() {
-    if (this.input.menu.back) this.closeResult();
+    if (this.backPressed()) this.closeResult();
   }
 
   update_result() {
     if (!this.screens.isOpen('result')) { this.closeResult(); return; }
-    if (this.input.menu.back) {
+    if (this.backPressed()) {
       if (this.screens.top !== this.screens.modals.result) { this.screens.back(); return; }
       this.closeResult();
     }

@@ -67,6 +67,22 @@ export class Director {
     this.cond = null;
   }
 
+  /** すぐに止めて片づける（タイトルへ戻るとき・確かめる用の goto） */
+  stop() {
+    this.gen = null;
+    this.cond = null;
+    this.tweens = [];
+    this.active = false;
+    this.phase = 'idle';
+    this.flashK = 0;
+    this.fadeK = 0;
+    this.dim = 1;
+    this.clearCast();
+    this.fx.clear();
+    this.ui.hideNameCard();
+    this.g.renderer.setFx({ flash: 0, fade: 0 });
+  }
+
   /** 後片づけ（結果を閉じたとき）。暗転してから元の場面へ */
   finish(onDone) {
     this.active = true;
@@ -490,7 +506,7 @@ export class Director {
     hall.seam = 0;
     hall.setButton(false);
     hall.setFloor('62', 0);
-    this.setCar(p.maxRarity, p.maxRarity >= 5 ? 1.5 : 1.1);
+    this.setCar(p.maxRarity, 0.5);
     this.flashK = 0;
     this.fadeK = 0;
     this.dim = 0.65;

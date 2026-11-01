@@ -1,6 +1,6 @@
 // English dictionary (same keys as ja.js)
 export const en = {
-  'game.title': 'Clawd Collection',
+  'game.title': 'Kurokore',
   'game.tagline': 'Summon your subagents',
   'boot.loading': 'Loading…',
   'boot.noWebgl': 'Could not start (please open in a browser with WebGL)',
@@ -92,10 +92,10 @@ export const en = {
   'limit.title': 'Usage limit reached',
   'limit.body': 'Not enough tokens. Resets in 4:59:59',
   'limit.note': '(It’s a prototype, so you can reset right now)',
-  'limit.go': 'Reset now (+100,000)',
+  'limit.go': 'Reset now',
   'refill.title': 'Get tokens',
   'refill.body': 'It’s a prototype, so they’re free.',
-  'refill.go': 'Receive (+100,000)',
+  'refill.go': 'Receive',
   'refill.done': 'Received 100,000 tokens',
 
   'nc.tap': 'Tap to continue',

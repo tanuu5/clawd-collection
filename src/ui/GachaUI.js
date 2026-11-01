@@ -22,14 +22,6 @@ export class GachaUI {
     this.banner = gacha.data.banner;
     root.insertAdjacentHTML('beforeend', `
 <div id="gacha" class="hidden">
-  <header class="gc-top">
-    <div class="gc-brand"><b>CLAWD</b><i>Collection</i></div>
-    <div class="gc-wallet"><span class="gc-tok">${TOKEN}<b data-bind="tokens">0</b></span>
-      <button class="gc-plus" data-act="refill" data-i18n-aria="gc.refill" aria-label="${t('gc.refill')}">＋</button></div>
-    <button class="gc-icon" data-act="settings" data-i18n-aria="title.settings" aria-label="${t('title.settings')}">
-      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.3 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
-    </button>
-  </header>
   <section class="gc-panel">
     <div class="gc-pulls">
       <button class="gc-pull one" data-act="pull1"><span data-i18n="gc.pull1">${t('gc.pull1')}</span><small>${TOKEN}${fmt(COST[1])}</small></button>
@@ -57,6 +49,14 @@ export class GachaUI {
       <button data-act="dex"><span data-i18n="gc.dex">${t('gc.dex')}</span> <small data-bind="dexCount"></small></button>
     </div>
   </section>
+  <header class="gc-top">
+    <div class="gc-brand"><b>CLAWD</b><i>Collection</i></div>
+    <div class="gc-wallet"><span class="gc-tok">${TOKEN}<b data-bind="tokens">0</b></span>
+      <button class="gc-plus" data-act="refill" data-i18n-aria="gc.refill" aria-label="${t('gc.refill')}">＋</button></div>
+    <button class="gc-icon" data-act="settings" data-i18n-aria="title.settings" aria-label="${t('title.settings')}">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.3 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.3-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </header>
   <nav class="gc-nav">
     ${['home', 'team', 'summon', 'dex', 'shop'].map((k) => `<button data-act="nav" data-tab="${k}" class="${k === 'summon' ? 'on' : ''}" data-nav-skip><span class="ico ico-${k}"></span><span data-i18n="nav.${k}">${t('nav.' + k)}</span></button>`).join('')}
   </nav>
@@ -71,8 +71,8 @@ export class GachaUI {
     <div class="nc-badges"></div>
     <p class="nc-secret" data-i18n="secret.line">${t('secret.line')}</p>
     <div class="nc-buttons">
-      <button class="nc-again" data-act="again1"><span data-i18n="nc.again">${t('nc.again')}</span><small>${TOKEN}${fmt(COST[1])}</small></button>
       <button data-act="resultClose" data-i18n="nc.close">${t('nc.close')}</button>
+      <button class="nc-again" data-act="again1"><span data-i18n="nc.again">${t('nc.again')}</span><small>${TOKEN}${fmt(COST[1])}</small></button>
     </div>
     <p class="nc-tap" data-i18n="nc.tap">${t('nc.tap')}</p>
   </div>
@@ -88,7 +88,7 @@ export class GachaUI {
     screens.addModal('confirm', `<section id="m-confirm" class="modal hidden"><div class="card small">
       <h2 data-i18n="confirm.title">${t('confirm.title')}</h2>
       <p class="cf-body"></p><p class="cf-after"></p>
-      <div class="row2"><button data-act="close" data-i18n="ui.cancel">${t('ui.cancel')}</button><button class="primary" data-act="confirmPull" data-i18n="confirm.go">${t('confirm.go')}</button></div>
+      <div class="row2"><button class="primary" data-act="confirmPull" data-i18n="confirm.go">${t('confirm.go')}</button><button class="cancel" data-act="close" data-i18n="ui.cancel">${t('ui.cancel')}</button></div>
     </div></section>`);
     screens.addModal('limit', `<section id="m-limit" class="modal hidden"><div class="card small">
       <h2 class="lm-title"></h2><p class="lm-body"></p><p class="lm-note"></p>
@@ -97,10 +97,10 @@ export class GachaUI {
     screens.addModal('result', `<section id="m-result" class="modal hidden"><div class="card rs-card">
       <h2 data-i18n="result.title">${t('result.title')}</h2>
       <p class="rs-compact hidden" data-i18n="result.compacted">${t('result.compacted')}</p>
+      <div class="row2 rs-buttons"><button data-act="resultClose" data-i18n="result.close">${t('result.close')}</button>
+        <button class="primary" data-act="again10"><span data-i18n="result.again">${t('result.again')}</span><small>${TOKEN}${fmt(COST[10])}</small></button></div>
       <div class="rs-grid"></div>
       <p class="rs-summary"></p>
-      <div class="row2"><button data-act="resultClose" data-i18n="result.close">${t('result.close')}</button>
-        <button class="primary" data-act="again10"><span data-i18n="result.again">${t('result.again')}</span><small>${TOKEN}${fmt(COST[10])}</small></button></div>
     </div></section>`);
     screens.addModal('dex', `<section id="m-dex" class="modal hidden"><div class="card dex-card">
       <header class="mh"><h2 data-i18n="dex.title">${t('dex.title')}</h2><span class="dex-prog"></span><button class="x" data-act="close" data-nav-skip aria-label="close">×</button></header>
@@ -207,7 +207,7 @@ export class GachaUI {
     m.querySelector('.lm-title').textContent = t(lim ? 'limit.title' : 'refill.title');
     m.querySelector('.lm-body').textContent = t(lim ? 'limit.body' : 'refill.body');
     m.querySelector('.lm-note').textContent = lim ? t('limit.note') : '';
-    m.querySelector('.lm-go').textContent = t(lim ? 'limit.go' : 'refill.go');
+    m.querySelector('.lm-go').innerHTML = `${esc(t(lim ? 'limit.go' : 'refill.go'))}<small>${TOKEN}+100,000</small>`;
   }
 
   card(res, i, act = 'card') {
