@@ -12,6 +12,10 @@ export const BUGS_PER_TASK = 42;
 export const LV_MAX = 30;
 export const OFFLINE_CAP = 8 * 3600;
 export const OFFLINE_RATE = 0.6;     // 留守のあいだは、見こみの 6 割の速さ
+// 留守のあいだに終わらせるのは、1 人がバグ 1 匹にかける時間（歩くのも入れた平均）が 8 秒までのタスク。
+// 上限なしだと 5 時間で TASK #40〜50 まで進み、戻るとバグ 1 匹に 1〜4 分かかって、ホームの全員が止まって見えた。
+// 1 件にかかる時間で区切ると、人数の少ないチーム（はじめの 2 人）が TASK #1 から進めなかった
+export const OFFLINE_BUG_SEC = 8;
 export const WORK_SHARE = 0.8;       // 休憩・ぶらぶら・おしゃべりのぶん、見こみを下げる（ホームで実際に動かした速さに合わせた値）
 export const TAP_DAMAGE = 0.34;      // タップ 1 回で減らす HP（最大の割合）
 export const STARTERS = ['explore', 'melon'];
@@ -85,7 +89,7 @@ export function memberStats(id, data, mods = null) {
 export function teamRate(team, data, task = data.task || 1) {
   const mods = teamMods(team);
   const H = bugHp(task) * mods.hp, W = bugReward(task);
-  let power = 0, bugs = 0, rewardSum = 0;
+  let power = 0, bugs = 0, rewardSum = 0, catchers = 0;
   for (const id of team) {
     const s = memberStats(id, data, mods);
     if (!s.canCatch || s.work <= 0) continue;
@@ -93,6 +97,7 @@ export function teamRate(team, data, task = data.task || 1) {
     // 1 匹にかかる時間：作業＋歩く（平均 2.2m。飛ぶなら短い）＋手間
     const tBug = H / s.work + (s.fly ? 1.0 : 2.2) / s.speed + 0.6;
     bugs += 1 / tBug;
+    catchers++;
     rewardSum += s.reward / tBug;
   }
   // 画面から出てくる速さ（1 秒に 2.5 匹まで）で頭打ち。ふつうは届かない
@@ -102,37 +107,47 @@ export function teamRate(team, data, task = data.task || 1) {
   const perBug = W * avgReward;
   const bonusPerBug = (taskBonus(task, mods) / BUGS_PER_TASK);
   const lucky = mods.lucky42 ? (W * avgReward * 41) / 42 : 0; // 42 匹に 1 匹が ×42
-  return { power, bugsPerSec, perBug, tokensPerSec: bugsPerSec * (perBug + bonusPerBug + lucky), mods };
+  // secPerBug：1 人がバグ 1 匹にかける時間の平均（秒）
+  return { power, bugsPerSec, perBug, tokensPerSec: bugsPerSec * (perBug + bonusPerBug + lucky), mods, secPerBug: bugs > 0 ? catchers / bugs : Infinity };
 }
 
 export function taskBonus(task, mods) { return Math.round(BUGS_PER_TASK * bugReward(task) * 0.5 * (mods?.bonus || 1)); }
 
 /**
- * 留守のあいだの稼ぎ。sec 秒（上限 8 時間）ぶん、今のチームで直しつづけたことにする（速さは 6 割）。タスクも進める。
- * 戻り値 { sec, bugs, tokens, tasks }（data は書きかえない。適用は applyOffline）
+ * 留守のあいだの稼ぎ。sec 秒（上限 8 時間）ぶん、今のチームで直しつづけたことにする（速さは 6 割）。
+ * タスクも進めるが、硬すぎるタスク（1 人がバグ 1 匹に OFFLINE_BUG_SEC 秒より長くかかる）は進めず、残りの時間はそのタスクのバグのぶんだけ稼ぐ。
+ * 戻り値 { sec, bugs, tokens, tasks, task, fixed, wall }（wall：硬いタスクで止まった。data は書きかえない。適用は applyOffline）
  */
 export function offlineGain(team, data, sec) {
   const s = Math.max(0, Math.min(OFFLINE_CAP, sec));
-  let left = s * OFFLINE_RATE, task = data.task || 1, fixed = data.fixed || 0, bugs = 0, tokens = 0, tasks = 0, guard = 0;
+  let left = s * OFFLINE_RATE, task = data.task || 1, fixed = data.fixed || 0, bugs = 0, tokens = 0, tasks = 0, guard = 0, wall = false;
   while (left > 0.5 && guard++ < 2000) {
     const r = teamRate(team, data, task);
     if (r.bugsPerSec <= 0) break;
+    const lucky = r.mods.lucky42 ? 1 + 41 / 42 : 1;
     const need = BUGS_PER_TASK - fixed;
     const tNeed = need / r.bugsPerSec;
-    if (tNeed <= left) {
+    if (r.secPerBug > OFFLINE_BUG_SEC) {
+      // 硬すぎるタスク：進めない（タスクの数え方はそのまま）。残りの時間も、このタスクのバグを直したぶん稼ぐ
+      const n = Math.floor(left * r.bugsPerSec);
+      bugs += n;
+      tokens += n * r.perBug * lucky;
+      left = 0;
+      wall = true;
+    } else if (tNeed <= left) {
       bugs += need;
-      tokens += need * r.perBug * (r.mods.lucky42 ? 1 + 41 / 42 : 1) + taskBonus(task, r.mods);
+      tokens += need * r.perBug * lucky + taskBonus(task, r.mods);
       left -= tNeed;
       task++; fixed = 0; tasks++;
     } else {
       const n = Math.floor(left * r.bugsPerSec);
       bugs += n;
-      tokens += n * r.perBug;
+      tokens += n * r.perBug * lucky;
       fixed += n;
       left = 0;
     }
   }
-  return { sec: s, bugs, tokens: Math.round(tokens), tasks, task, fixed };
+  return { sec: s, bugs, tokens: Math.round(tokens), tasks, task, fixed, wall };
 }
 
 export function applyOffline(data, gain) {

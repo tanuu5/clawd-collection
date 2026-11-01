@@ -34,6 +34,7 @@ export class HomeUI {
       <p class="wl-body"></p>
       <p class="wl-tokens"></p>
       <p class="wl-task"></p>
+      <p class="wl-wall"></p>
       <button class="primary" data-act="welcomeOk" data-i18n="welcome.ok">${t('welcome.ok')}</button>
     </div></section>`);
     this.m = screens.modals.welcome;
@@ -122,6 +123,7 @@ export class HomeUI {
     this.m.querySelector('.wl-body').textContent = t('welcome.body', { away, n: fmt(g.bugs) });
     this.m.querySelector('.wl-tokens').innerHTML = `${TOKEN}+${fmt(g.tokens)}`;
     this.m.querySelector('.wl-task').textContent = g.tasks ? t('welcome.tasks', { n: g.tasks }) : '';
+    this.m.querySelector('.wl-wall').textContent = g.wall ? t('welcome.wall', { n: g.task }) : '';
   }
 }
 

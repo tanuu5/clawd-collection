@@ -217,6 +217,7 @@ export const en = {
   'welcome.hm': '{h}h {m}m',
   'welcome.m': '{m}m',
   'welcome.tasks': '{n} task(s) completed',
+  'welcome.wall': 'The bugs ahead are tough, so the team is waiting at task #{n}. Level up to push on.',
   'welcome.ok': 'Collect',
   'welcome.toast': '+{n} tokens while you were away',
   'team.title': 'Team',

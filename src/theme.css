@@ -381,7 +381,8 @@ select { font: inherit; padding: 0.25em 0.5em; border-radius: 8px; border: 1px s
 .wl-body { margin: 0; }
 .wl-tokens { margin: 4px 0 0; display: flex; justify-content: center; align-items: center; font: 800 30px/1.1 var(--mono); color: var(--gold-hi); }
 .wl-task { margin: 0; color: var(--ink-dim); font-size: 13px; }
-.wl-task:empty { display: none; }
+.wl-task:empty, .wl-wall:empty { display: none; }
+.wl-wall { margin: 0; color: var(--ink-dim); font-size: 12px; line-height: 1.6; }
 
 /* ---------------------------------------------------------------- 編成 */
 #ui #team { position: absolute; inset: 0; pointer-events: none; z-index: 1; }

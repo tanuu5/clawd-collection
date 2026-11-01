@@ -220,6 +220,7 @@ export const ja = {
   'welcome.hm': '{h}時間{m}分',
   'welcome.m': '{m}分',
   'welcome.tasks': 'タスクが {n} 件終わりました',
+  'welcome.wall': 'この先のバグは手ごわいので、TASK #{n} で待っています。レベルを上げると先へ進めます。',
   'welcome.ok': '受け取る',
   'welcome.toast': '留守のあいだに +{n} トークン',
   'team.title': '編成',
