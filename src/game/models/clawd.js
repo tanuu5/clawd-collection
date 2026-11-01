@@ -79,8 +79,12 @@ const POSES = {
   work: { armL: [0.45, 0.95], armR: [0.45, 0.95], lean: 0.1, eye: 1 },
   // 机でタイピング（座っているとき。Flow Desk の type と同じ）
   type: { armL: [-0.13, 1.2], armR: [-0.13, 1.2], lean: 0.07, eye: 1 },
+  // 休憩：うたた寝・伸び・窓の外を眺める
+  nap: { armL: [-0.38, 0.15], armR: [-0.38, 0.15], lean: 0.16, eye: 0.06 },
+  stretch: { armL: [1.15, 0.05], armR: [1.15, 0.05], lean: -0.16, eye: 0.15 },
+  gaze: { armL: [-0.22, 0.2], armR: [-0.22, 0.2], lean: -0.06, eye: 1 },
 };
-const SEATED_POSES = { idle: 'type', joy: 'joy', wave: 'wave', surprise: 'surprise', work: 'type' };
+const SEATED_POSES = { idle: 'type', joy: 'joy', wave: 'wave', surprise: 'surprise', work: 'type', stretch: 'stretch', nap: 'nap' };
 
 /**
  * Clawd の動き。毎フレーム update(dt)。

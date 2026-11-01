@@ -73,6 +73,8 @@ export class Character {
 const ICONS = {
   note: '♪', soda: '🍨', tiles: '42', pumpkin: '🎃', six: '6?', bug: '🐞', check: '✔', palette: '🎨', bump: '💥',
   camera: '📷', smile: '∩∩', light: '🔦', melon: '🥤', ten: '10', boo: '👻', dots: '…', question: '?',
+  // 休憩とおしゃべり
+  zz: 'Zz', coffee: '☕', night: '🌃', heart: '♥', excl: '!', n42: '42', star: '★',
 };
 const iconCache = new Map();
 
@@ -98,7 +100,7 @@ function bubbleTexture(key) {
     const ic = document.createElement('canvas');
     ic.width = ic.height = 160;
     const g = ic.getContext('2d');
-    const isText = /^[0-9?…∩!♪✔]/.test(glyph);
+    const isText = /^[0-9?…∩!♪✔Z♥★]/.test(glyph);
     g.font = isText ? `bold ${glyph.length > 1 ? 84 : 112}px system-ui, -apple-system, sans-serif` : '104px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = '#fff';
@@ -129,6 +131,7 @@ function bubbleTexture(key) {
 
 class Bubble {
   constructor(key) {
+    this.key = key;
     this.mat = new THREE.SpriteMaterial({ map: bubbleTexture(key), transparent: true, depthWrite: false, opacity: 0, color: new THREE.Color(1.3, 1.3, 1.3) });
     this.sprite = new THREE.Sprite(this.mat);
     this.sprite.renderOrder = 6;
@@ -138,10 +141,18 @@ class Bubble {
     this.k = 0;
     this.t = 0;
     this.size = 0.34;
+    this.hold = 0;
   }
-  show(on, size = null) { this.on = on; if (size) this.size = size; }
+  /** hold 秒たったら自分で消える（ゲームの時間で数える。0 なら出したまま） */
+  show(on, size = null, hold = 0) { this.on = on; this.hold = on ? hold : 0; if (size) this.size = size; }
+  /** 絵を替えて出す（休憩・おしゃべり）。key を省くと、そのキャラのいつもの絵に戻す */
+  say(key = null, size = 0.26, hold = 0) {
+    this.mat.map = bubbleTexture(key || this.key);
+    this.show(true, size, hold);
+  }
   update(dt) {
     this.t += dt;
+    if (this.hold > 0 && (this.hold -= dt) <= 0) this.on = false;
     this.k = smooth(this.k, this.on ? 1 : 0, this.on ? 9 : 12, dt);
     const flick = Math.random() < 0.05 ? 0.7 : 1;
     this.mat.opacity = this.k * flick;

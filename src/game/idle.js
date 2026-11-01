@@ -12,6 +12,7 @@ export const BUGS_PER_TASK = 42;
 export const LV_MAX = 30;
 export const OFFLINE_CAP = 8 * 3600;
 export const OFFLINE_RATE = 0.6;     // 留守のあいだは、見こみの 6 割の速さ
+export const WORK_SHARE = 0.8;       // 休憩・ぶらぶら・おしゃべりのぶん、見こみを下げる（ホームで実際に動かした速さに合わせた値）
 export const TAP_DAMAGE = 0.34;      // タップ 1 回で減らす HP（最大の割合）
 export const STARTERS = ['explore', 'melon'];
 
@@ -96,7 +97,7 @@ export function teamRate(team, data, task = data.task || 1) {
   }
   // 画面から出てくる速さ（1 秒に 2.5 匹まで）で頭打ち。ふつうは届かない
   const k = bugs > 2.5 ? 2.5 / bugs : 1;
-  const bugsPerSec = bugs * k;
+  const bugsPerSec = bugs * k * WORK_SHARE;
   const avgReward = bugs > 0 ? rewardSum / bugs : 0;
   const perBug = W * avgReward;
   const bonusPerBug = (taskBonus(task, mods) / BUGS_PER_TASK);

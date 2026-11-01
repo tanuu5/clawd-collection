@@ -234,9 +234,10 @@ export class Office {
     screenLight.position.set(D.x, 1.05, D.z - 0.35);
     G.add(screenLight);
     // 部屋の真ん中（チームがバグを取る所）を照らす。影はホームのときだけ
-    const field = new THREE.SpotLight(0xfff0e0, 20, 7, 1.05, 0.9, 1.3);
-    field.position.set(0.2, 3.0, 2.9);
-    field.target.position.set(0.2, 0, 3.1);
+    // 強くすると、真下に来た配達ロボット（クリーム色）の頭が白くとぶ（15 でとんだ）。カメラ側の斜め上から当てると背中がとぶ
+    const field = new THREE.SpotLight(0xfff0e0, 8, 7, 1.05, 0.9, 1.3);
+    field.position.set(0.3, 3.0, 3.4);
+    field.target.position.set(0.3, 0, 4.1);
     field.castShadow = true;
     field.shadow.bias = -0.0004;
     field.shadow.normalBias = 0.02;

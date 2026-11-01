@@ -82,7 +82,7 @@ export function buildDrone(M) {
   const orange = M.std({ color: 0xd97757, roughness: 0.4 }, 'drOrange');
   const dark = M.std({ color: 0x15171c, roughness: 0.2, envMapIntensity: 1.2 }, 'drDark');
   const eye = M.std({ color: 0x041014, emissive: 0x5fe3ff, emissiveIntensity: 3.0, roughness: 0.3 }, 'drEye');
-  const propM = M.std({ color: 0xd8dde4, roughness: 0.4, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }, 'drProp');
+  const propM = M.std({ color: 0x6f7580, roughness: 0.6, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.2 }, 'drProp');
   mesh(rbox(0.112, 0.046, 0.175, 0.018), white, body, [0, 0, 0]);
   mesh(rbox(0.07, 0.008, 0.12, 0.004), orange, body, [0, 0.025, -0.01]);
   const props = [];
@@ -184,7 +184,7 @@ function visorGeometry(a, b, zc, off) {
 export function buildCourier(M) {
   const root = new THREE.Group();
   root.name = 'courier';
-  const body = M.std({ color: 0xeee7d8, roughness: 0.42, envMapIntensity: 0.8 }, 'botBody');
+  const body = M.std({ color: 0xe2dbcc, roughness: 0.5, envMapIntensity: 0.8 }, 'botBody');
   const joint = M.std({ color: 0x8e949d, roughness: 0.35, metalness: 0.6 }, 'botJoint');
   const neckM = M.std({ color: 0xc3c8cf, roughness: 0.4, metalness: 0.3 }, 'botNeck');
   const acc = M.std({ color: 0xe3a63a, roughness: 0.38 }, 'botAcc');

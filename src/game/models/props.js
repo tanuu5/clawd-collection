@@ -80,7 +80,7 @@ function witchHat(M, H) {
 function helmet(M, H) {
   // 黄色いヘルメット #F0BE2A（ドーム 0.235×0.185×0.15、つば 0.29×0.23、真ん中に稜線）
   const g = group(H, [0, BODY_H, 0], 'helmet');
-  const yel = M.std({ color: 0xf0be2a, roughness: 0.32, envMapIntensity: 0.9 }, 'helmetYellow');
+  const yel = M.std({ color: 0xf0be2a, roughness: 0.48, envMapIntensity: 0.7 }, 'helmetYellow');
   const dome = cachedDome();
   mesh(dome, yel, g, [0, 0.008, 0], null, [0.235, 0.15, 0.185]);
   mesh(cyl(1, 1, 0.012, 48), yel, g, [0, 0.008, 0.02], null, [0.29, 1, 0.23]);

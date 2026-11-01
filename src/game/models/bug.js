@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 
 // カメラ（ホームは z=1.25 あたり）の近くまで来ると画面をふさぐので、部屋の奥寄り（机の手前まで）に限る
-const BOUNDS = { x0: -2.6, x1: 3.0, z0: 2.5, z1: 4.6, y0: 0.38, y1: 1.4 };
+const BOUNDS = { x0: -2.6, x1: 3.0, z0: 3.1, z1: 4.8, y0: 0.38, y1: 1.4 };
 export const FIELD = BOUNDS;
 
 let shared = null;
@@ -49,9 +49,12 @@ export class Bug {
     this.t = 0;
     this.phase = Math.random() * 10;
     this.pos = from.clone();
-    this.vel = new THREE.Vector3(rand(-0.3, 0.3), rand(0.1, 0.4), rand(0.6, 1.0));
     this.target = new THREE.Vector3();
     this.pickTarget();
+    // 画面から飛び出して、部屋のどこか（行き先）へ向かう。机のまわりで捕まって固まらないように
+    this.vel = this.target.clone().sub(this.pos);
+    this.vel.multiplyScalar(1.6 / Math.max(0.01, this.vel.length()));
+    this.vel.y = Math.max(this.vel.y, 0) + 0.35;
     this.catchers = 0;        // 向かってきている人数
     this.hold = null;         // つかまえた位置（毎フレーム、つかまえた人が渡す）
     this.flash = 0;
@@ -128,12 +131,13 @@ export class Bug {
     const flap = Math.sin(this.t * 48 + this.phase) * 0.7;
     for (const w of this.wings) w.rotation.z = (w.userData.s < 0 ? Math.PI : 0) + w.userData.s * (0.3 + flap);
     if (this.state === 'spawn') {
-      // 画面から飛び出して、部屋の中へ
-      this.vel.y -= dt * 0.25;
+      // 画面から飛び出して、行き先へ（この間は捕まらない）
+      const to = this.target.clone().sub(this.pos);
+      const dist = to.length();
+      to.multiplyScalar(1.6 / Math.max(0.01, dist));
+      this.vel.lerp(to, 1 - Math.exp(-dt * 1.6));
       this.pos.addScaledVector(this.vel, dt);
-      this.vel.multiplyScalar(Math.exp(-dt * 0.8));
-      this.vel.z -= dt * 1.4;
-      if (this.t > 0.75) this.state = 'fly';
+      if (this.t > 1.2 || dist < 0.3) { this.state = 'fly'; this.pickTarget(); }
     } else if (this.state === 'fly') {
       this.retarget -= dt;
       const to = this.target.clone().sub(this.pos);

@@ -212,6 +212,7 @@ export class Game {
     const apply = () => {
       const m = this.main;
       m.rig.lookAt(null);
+      m.bubble.show(false);
       if (where === 'home') {
         m.root.position.copy(OFFICE.SEAT);
         m.root.rotation.y = Math.PI;
@@ -331,9 +332,10 @@ export class Game {
       pos = land ? V(1.05, 1.08, 4.85) : V(0.72, 1.15, 5.1);
       target = land ? V(0.5, 1.12, 0.7) : V(0.58, 1.12, 0.7);
     } else {
-      pos = land ? V(1.75, 1.6, 1.25) : V(1.05, 2.05, 0.75);
-      target = land ? V(0.25, 0.6, 4.25) : V(0.45, 0.6, 4.1);
-      fov = land ? 48 : 54;
+      // 少し上から部屋全体を見下ろす（チームが散らばって働く・休む様子が見えるように）
+      pos = land ? V(1.4, 2.7, 0.45) : V(0.95, 3.0, 0.4);
+      target = land ? V(0.3, 0.38, 4.3) : V(0.45, 0.4, 4.2);
+      fov = land ? 50 : 56;
     }
     if (dur > 0) this.rig.to(pos, target, fov, dur, 'inOut');
     else this.rig.set(pos, target, fov);
@@ -448,8 +450,7 @@ export class Game {
     const m = this.field.members.find((x) => x.id === id);
     if (!m) return;
     m.ch.rig.set(joy ? 'joy' : 'wave', 1.2);
-    m.ch.bubble.show(true, 0.28);
-    setTimeout(() => m.ch.bubble.show(false), 1300);
+    m.ch.bubble.say(null, 0.28, 1.3);
   }
 
   requestPull(n) {
@@ -564,9 +565,7 @@ export class Game {
   pokeMain() {
     const m = this.main;
     m.rig.set(Math.random() < 0.5 ? 'joy' : 'wave', 1.4);
-    m.bubble.show(true, 0.3);
-    clearTimeout(this._bubbleT);
-    this._bubbleT = setTimeout(() => m.bubble.show(false), 1500);
+    m.bubble.say(null, 0.3, 1.5);
     this.audio.sfx('boop');
   }
 
@@ -683,6 +682,15 @@ export class Game {
       m.rig.beat = beats;
       m.rig.groove += (1 - m.rig.groove) * Math.min(1, dt * 2);
     } else m.rig.groove *= Math.max(0, 1 - dt * 2);
+    // 机の Clawd も、ときどき伸びをする（Flow Desk の休憩の伸び）
+    if (m.rig.seated && this.where === 'home') {
+      this.mainBreakT = (this.mainBreakT ?? 30) - dt;
+      if (this.mainBreakT <= 0) {
+        this.mainBreakT = 40 + Math.random() * 35;
+        m.rig.set('stretch', 2.4);
+        m.bubble.say(Math.random() < 0.5 ? 'coffee' : null, 0.26, 2.2);
+      }
+    }
     m.update(dt);
     this.hall.update(dt);
     this.office.update(dt);
