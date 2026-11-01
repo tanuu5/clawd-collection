@@ -294,7 +294,8 @@ export class Game {
     this.savedCam = { pos: this.rig.pos.clone(), target: this.rig.target.clone(), fov: this.rig.fov };
     const ch = (this.show = new Character(BY_ID[id]));
     const home = this.where === 'home';
-    const at = home ? V(0.5, 0, 3.4) : V(0, 0, 1.25);
+    // 窓側では机の横（夜景の前）に立たせる。机の前だと、明るい机にホログラム（光を足して描く）が重なって白くとぶ
+    const at = home ? V(SHOW_HOME_X, 0, 3.6) : V(0, 0, 1.25);
     ch.root.position.copy(at);
     ch.root.rotation.y = home ? Math.PI : 0;
     if (ch.loco === 'holo') { ch.rig.reveal = 1.3; ch.root.scale.setScalar(0.62); }
@@ -303,9 +304,13 @@ export class Game {
     ch.bubble.show(true);
     this.showYaw = (home ? Math.PI : 0) - 0.25;
     const h = Math.min(ch.headY * (ch.loco === 'holo' ? 0.42 : 0.5), 1.0);
-    const dist = 1.7 + ch.height * 1.6;
     const dir = home ? -1 : 1;
-    this.rig.to(V(at.x + 0.12, h + 0.25, at.z + dir * dist), V(at.x, h, at.z), 32, 0.6, 'out');
+    // 背の高い人ほど離れて撮る。ただしカメラは部屋の中まで（窓側でエレベーターの壁を越えると、かごの中から閉じた扉を写していた）。
+    // 届かないぶんは画角を広げて、同じ大きさに写す
+    const dist = 1.7 + ch.height * 1.6;
+    const d = Math.min(dist, home ? at.z - 0.6 : 6.6 - at.z);
+    const fov = (2 * Math.atan(Math.tan((16 * Math.PI) / 180) * (dist / d)) * 180) / Math.PI;
+    this.rig.to(V(at.x + 0.12, h + 0.25, at.z + dir * d), V(at.x, h, at.z), fov, 0.6, 'out');
   }
 
   exit_detail(next) {
@@ -744,3 +749,4 @@ export class Game {
 }
 
 const LINEUP_TARGET_Z = 4.45;
+const SHOW_HOME_X = -1.5; // 図鑑の詳細を窓側で見せる所（机の横）
